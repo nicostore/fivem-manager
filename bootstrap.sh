@@ -13,6 +13,12 @@ fi
 
 if [[ -d "$DIR/.git" ]]; then
   git -C "$DIR" pull --ff-only
+elif [[ -d "$DIR" ]]; then
+  # folder lama tanpa .git (hasil tar) -> ganti dengan clone bersih
+  rm -rf "$DIR.tmp"
+  git clone --depth 1 "$REPO" "$DIR.tmp"
+  rm -rf "$DIR"
+  mv "$DIR.tmp" "$DIR"
 else
   git clone --depth 1 "$REPO" "$DIR"
 fi

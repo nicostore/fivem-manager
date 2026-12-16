@@ -259,11 +259,23 @@ systemctl start filebrowser.service >/dev/null 2>&1 || true
 log "base install complete"
 cat <<EOF
 
-Next steps:
-  1) sudo bash $SCRIPT_DIR/install-fxserver.sh        # artifact recommended resmi
-  2) sudo systemctl enable --now fivem
-  3) sudo rclone config                              # remote bernama: gdrive
-  4) sudo nano /etc/fivem-manager.conf               # isi CF_* bila perlu
-  5) Akses panel lewat SSH tunnel:
-     ssh -L 40120:127.0.0.1:40120 -L 8080:127.0.0.1:8080 root@<IP>
+============================================================
+ SELESAI - base terpasang:
+   - user fivem, data di /opt/fivem
+   - File Browser  127.0.0.1:8080  (akun di /etc/fivem-manager/filebrowser-admin.txt)
+   - MariaDB       db "fivem"      (kredensial di /etc/fivem-manager.conf)
+   - Dashboard     127.0.0.1:8090  (sandi di /etc/fivem-dash/pass)
+   - UFW 22/tcp + 30120/tcp+udp, fail2ban, timer backup + healthcheck
+============================================================
+
+ YANG MASIH PERLU DISIAPIN:
+   [ ] FXServer artifact : bash $SCRIPT_DIR/install-fxserver.sh
+   [ ] Google Drive      : rclone config   (remote harus bernama "gdrive")
+                           lalu: /usr/local/sbin/fivem-manager backup
+   [ ] Panel domain      : cloudflared service install <token-tunnel>
+   [ ] Game domain       : A record  play.<domain> -> IP VPS ini  (DNS-only)
+   [ ] txAdmin           : buka panel, register PIN, isi Cfx.re license key
+
+ Tanpa domain (sementara): tunnel SSH
+   ssh -L 40120:127.0.0.1:40120 -L 8080:127.0.0.1:8080 -L 8090:127.0.0.1:8090 root@<IP>
 EOF
