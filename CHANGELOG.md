@@ -71,3 +71,15 @@ Perbaikan berdasarkan `AUDIT-REPORT.md` (v1.0 dinilai belum aman untuk produksi)
 - Dashboard monitoring (`dashboard/dash.py`, `fivem-dash.service`) + domain
   `fivem.nikonabena.my.id`.
 - README bagian 11 (tunnel) & 12 (dashboard).
+
+## v1.1.2 — 2026-12-16
+
+- **Backup gagal diam-diam**: `sqlite3` dipanggil pada `*.db` milik cache FiveM
+  (`resource.rpf.db`, bukan SQLite) -> `Error: file is not a database`, service exit 1.
+  Sekarang dicek magic header `SQLite format 3` dulu; cache dikecualikan dari arsip.
+- Arsip kini memuat data Qbox nyata (txData/<base> termasuk resources, `admins.json`,
+  `server.cfg` berisi license key, dump MariaDB) — 7.65 GB / 22k entry.
+- Timer backup default `0/6:00` (6 jam), bukan hourly: backup 7.65 GB butuh ~18 menit.
+- `migrate-remote.sh` ikut membawa `CF_API_TOKEN`; `CF_API_TOKEN` boleh disimpan di
+  `/etc/fivem-manager.conf` (600) supaya cutover jalan tanpa env.
+- Test: assertion arsip tidak lagi pakai `tar | grep -q` di bawah `pipefail`.

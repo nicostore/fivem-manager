@@ -23,7 +23,7 @@ SSHPASS='sandi-root-baru' CF_API_TOKEN='***' \
 
 
 Toolkit pengelolaan VPS FiveM: FXServer + txAdmin, File Browser (localhost),
-backup per jam ke Google Drive dengan **retensi satu backup terbaru**, restore,
+backup berkala (default tiap 6 jam) ke Google Drive dengan **retensi satu backup terbaru**, restore,
 dan migrasi VPS dengan health gate sebelum DNS diubah.
 
 ## Perubahan dari v1.0 (ringkas)
