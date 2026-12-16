@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """FiveM dashboard + kredensial (dibalik login). Stdlib only, 127.0.0.1:8090."""
-import json, os, re, secrets, socket, time, urllib.request
+import fcntl, json, os, re, secrets, socket, subprocess, time, urllib.request
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -36,6 +36,9 @@ h1{font-size:20px;margin:0 0 2px;letter-spacing:-.02em}
 a.btn{flex:1 1 200px;text-align:center;text-decoration:none;color:#04121b;background:linear-gradient(180deg,#7dd3fc,#38bdf8);padding:13px 18px;border-radius:12px;font-weight:650}
 a.btn.ghost{color:var(--txt);background:#141c26;border:1px solid var(--line)}
 a.btn:hover{filter:brightness(1.07)}
+button.btn{flex:1 1 200px;text-align:center;cursor:pointer;font:inherit;font-weight:650;color:var(--txt);background:#141c26;border:1px solid var(--line);padding:13px 18px;border-radius:12px}
+button.btn:hover{filter:brightness(1.15)}
+button.btn:disabled{opacity:.55;cursor:default}
 .bar{height:6px;border-radius:99px;background:#1c2634;overflow:hidden;margin-top:10px}
 .bar>i{display:block;height:100%;background:linear-gradient(90deg,#38bdf8,#22c55e)}
 .foot{margin-top:26px;color:var(--dim);font-size:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
@@ -101,7 +104,9 @@ DASH_HTML = r"""<!doctype html>
   <a class="btn" href="https://txadmin.nikonabena.my.id" target="_blank" rel="noopener">Buka txAdmin</a>
   <a class="btn ghost" href="https://files.nikonabena.my.id" target="_blank" rel="noopener">Buka File Manager</a>
   <a class="btn ghost" href="fivem://connect/play.nikonabena.my.id:30120">Connect FiveM</a>
+  <button class="btn" id="btn-bk" onclick="backupNow()">Backup sekarang</button>
 </div>
+<div class="sub" id="bk-msg" style="margin-top:10px"></div>
 
 <div class="card creds">
   <div class="label">Kredensial login</div>
@@ -163,6 +168,26 @@ async function creds(){
     $('creds').querySelectorAll('.copy').forEach(b=>b.onclick=()=>copy(b.dataset.v,b));
   }catch(e){}
 }
+async function backupNow(){
+  const b=$('btn-bk'), m=$('bk-msg');
+  b.disabled=true; b.textContent='Memulai…'; m.textContent='';
+  try{
+    const r=await fetch('/api/backup',{method:'POST'});
+    const d=await r.json();
+    if(r.ok){
+      m.textContent = d.running ? 'Backup lain sedang jalan — tunggu selesai.' : 'Backup dimulai, tunggu ±1 menit…';
+      b.textContent='Backup jalan…';
+      let n=0;
+      const iv=setInterval(async()=>{
+        n++; await tick();
+        if(!(await fetch('/api/status',{cache:'no-store'}).then(x=>x.json()).then(x=>x.backup_running)) || n>18){
+          clearInterval(iv); b.disabled=false; b.textContent='Backup sekarang';
+          m.textContent='Backup selesai — cek "Backup terakhir".';
+        }
+      },10000);
+    } else { m.textContent='Gagal memulai backup'; b.disabled=false; b.textContent='Backup sekarang'; }
+  }catch(e){ m.textContent='Gagal: '+e; b.disabled=false; b.textContent='Backup sekarang'; }
+}
 async function logout(){ await fetch('/api/logout',{method:'POST'}); location.reload(); }
 tick(); creds(); setInterval(tick,10000);
 </script></div></body></html>"""
@@ -174,6 +199,28 @@ def _get(url, timeout=2.0):
             return r.read().decode("utf-8", "replace")
     except Exception:
         return None
+
+
+LOCK_FILE = "/run/fivem-manager-backup.lock"
+
+
+def backup_running():
+    try:
+        with open(LOCK_FILE, "a") as f:
+            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            fcntl.flock(f, fcntl.LOCK_UN)
+        return False
+    except Exception:
+        return True
+
+
+def start_backup():
+    if backup_running():
+        return {"ok": True, "running": True}
+    subprocess.Popen(["/usr/local/sbin/fivem-backup"],
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                     start_new_session=True)
+    return {"ok": True, "started": True}
 
 
 def _read(path):
@@ -226,7 +273,7 @@ def status():
         "server": srv,
         "txadmin": bool(_get(f"http://127.0.0.1:{TXA}/", 2.0)),
         "filebrowser": bool(_get(f"http://127.0.0.1:{FB}/", 2.0)),
-        "backup": {"last": last, "sha": sha},
+        "backup": {"last": last, "sha": sha, "running": backup_running()},
         "system": {
             "load": os.getloadavg()[0],
             "mem_used_mb": mem.get("MemTotal", 0) - mem.get("MemAvailable", 0),
@@ -344,6 +391,10 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, json.dumps({"ok": True}), "application/json",
                                   {"Set-Cookie": f"dash_sess={tok}; HttpOnly; SameSite=Lax; Path=/; Max-Age={SESSION_TTL}"})
             return self._send(403, json.dumps({"ok": False}), "application/json")
+        if p == "/api/backup":
+            if not self._authed():
+                return self._send(401, json.dumps({"error": "auth"}), "application/json")
+            return self._send(200, json.dumps(start_backup()), "application/json")
         if p == "/api/logout":
             tok = self._cookie()
             if tok:
