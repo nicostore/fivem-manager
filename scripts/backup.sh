@@ -70,6 +70,7 @@ tar --warning=no-file-changed -czf "$WORK/$ARCHIVE" \
   --exclude='*.db' --exclude='*.sqlite' --exclude='*.sqlite3' \
   --exclude="${TXDATA_DIR#/}/*/cache" --exclude="${TXDATA_DIR#/}/*/cache/*" \
   --exclude='*[[]cloth[]]*' --exclude='*[[]mlo[]]*' \
+  --exclude='*[[]xaleo[]]*/ped_data' --exclude='*[[]xaleo[]]*/ped_data/*' \
   -C / "${TXDATA_DIR#/}" "${SERVER_DATA_DIR#/}" \
   -C "$WORK" \
   --transform='s,^sqlite,opt/fivem-manager-restore/sqlite,' \
