@@ -41,6 +41,7 @@ cp /etc/fivem-manager.conf "$B/b/conf"
 cp /root/.config/rclone/rclone.conf "$B/b/rclone.conf"
 [[ -f /etc/fivem-dash/pass ]] && cp /etc/fivem-dash/pass "$B/b/dash_pass"
 [[ -f /root/.cf_tunnel_fivem.token ]] && cp /root/.cf_tunnel_fivem.token "$B/b/tunnel.token"
+[[ -f /var/lib/fivem-manager/filebrowser/filebrowser.db ]] && cp /var/lib/fivem-manager/filebrowser/filebrowser.db "$B/b/filebrowser.db"
 cp "$SCRIPT_DIR/migrate-remote.sh" "$B/b/migrate-remote.sh"
 tar czf "$B/bundle.tar.gz" -C "$B/b" .
 chmod 600 "$B/bundle.tar.gz"

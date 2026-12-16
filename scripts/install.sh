@@ -168,10 +168,10 @@ UNIT
 
 cat >/etc/systemd/system/fivem-backup.timer <<'UNIT'
 [Unit]
-Description=Run FiveM backup every 6 hours
+Description=Run FiveM backup hourly
 
 [Timer]
-OnCalendar=0/6:00
+OnCalendar=hourly
 Persistent=true
 RandomizedDelaySec=120
 

@@ -10,6 +10,13 @@ mkdir -p /root/.config/rclone
 [[ -f "$B/dash_pass" ]] && install -m 600 -o root -g root "$B/dash_pass" /etc/fivem-dash/pass
 [[ -f "$B/tunnel.token" ]] && install -m 600 -o root -g root "$B/tunnel.token" /root/.cf_tunnel_fivem.token
 
+# File Browser: bawa DB lama supaya akun admin + pengaturan tidak berubah
+if [[ -f "$B/filebrowser.db" ]]; then
+  install -d -o fivem -g fivem -m 750 /var/lib/fivem-manager/filebrowser
+  install -m 640 -o fivem -g fivem "$B/filebrowser.db" /var/lib/fivem-manager/filebrowser/filebrowser.db
+  systemctl restart filebrowser 2>/dev/null || true
+fi
+
 # CF_* dari box lama; DB_* tetap milik box baru (sandi MariaDB beda)
 python3 - <<'PY'
 import re
