@@ -43,6 +43,10 @@ mkdir -p "$WORK/sqlite" "$WORK/mysql"
 
 # --- SQLite: online backup (bukan copy file aktif) ---
 while IFS= read -r -d '' db; do
+  # cache FiveM (.db bukan SQLite) -> skip; cek magic header
+  if [[ "$(head -c 15 "$db" 2>/dev/null)" != "SQLite format 3" ]]; then
+    continue
+  fi
   rel="${db#/}"
   mkdir -p "$WORK/sqlite/$(dirname "$rel")"
   sqlite3 "$db" ".backup '$WORK/sqlite/$rel.backup'"
@@ -64,6 +68,7 @@ ARCHIVE="fivem-${STAMP}.tar.gz"
 set +e
 tar --warning=no-file-changed -czf "$WORK/$ARCHIVE" \
   --exclude='*.db' --exclude='*.sqlite' --exclude='*.sqlite3' \
+  --exclude="${TXDATA_DIR#/}/*/cache" --exclude="${TXDATA_DIR#/}/*/cache/*" \
   -C / "${TXDATA_DIR#/}" "${SERVER_DATA_DIR#/}" \
   -C "$WORK" \
   --transform='s,^sqlite,opt/fivem-manager-restore/sqlite,' \

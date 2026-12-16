@@ -16,7 +16,7 @@ import re
 old = dict(re.findall(r'^([A-Z_]+)="?([^"\n]*)"?$', open('/root/.fm-migrate/conf').read(), re.M))
 p = '/etc/fivem-manager.conf'
 s = open(p).read()
-for k in ('CF_ZONE_ID', 'CF_RECORD_NAME', 'CF_RECORD_ID', 'CF_TTL'):
+for k in ('CF_API_TOKEN', 'CF_ZONE_ID', 'CF_RECORD_NAME', 'CF_RECORD_ID', 'CF_TTL'):
     if old.get(k):
         s = re.sub(rf'^{k}=.*$', f'{k}="{old[k]}"', s, flags=re.M)
 open(p, 'w').write(s)

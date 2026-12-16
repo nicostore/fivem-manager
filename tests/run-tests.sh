@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SRC="$HERE/../scripts"
-TMPBASE="$(mktemp -d)"
+TMPBASE="$(mktemp -d /tmp/fmtest.XXXXXX)"
 trap 'rm -rf "$TMPBASE"' EXIT
 
 PASS=0; FAIL=0
@@ -50,9 +50,10 @@ echo "== T1: backup sukses =="
 if bash "$SRC/backup.sh" >/tmp/t1.log 2>&1; then ok "backup exit 0"; else bad "backup exit 0"; cat /tmp/t1.log; fi
 check "latest ada di remote" "[[ -f '$REMOTE/fivem-latest.tar.gz' ]]"
 check "sha256 remote cocok" "[[ \$(sha256sum '$REMOTE/fivem-latest.tar.gz' | awk '{print \$1}') == \$(awk '{print \$1}' '$REMOTE/fivem-latest.tar.gz.sha256') ]]"
-check "arsip memuat server.cfg" "tar -tzf '$REMOTE/fivem-latest.tar.gz' | grep -q 'server-data/server.cfg'"
-check "arsip memuat sqlite online backup" "tar -tzf '$REMOTE/fivem-latest.tar.gz' | grep -q 'fivem-manager-restore/sqlite/.*db.sqlite.backup'"
-check "tidak ada path absolut di arsip" "! tar -tzf '$REMOTE/fivem-latest.tar.gz' | grep -q '^/'"
+tar -tzf "$REMOTE/fivem-latest.tar.gz" >"$TMPBASE/list.txt"
+check "arsip memuat server.cfg" "grep -q 'server-data/server.cfg' '$TMPBASE/list.txt'"
+check "arsip memuat sqlite online backup" "grep -qE 'fivem-manager-restore/sqlite/.*db.sqlite.backup' '$TMPBASE/list.txt'"
+check "tidak ada path absolut di arsip" "! grep -q '^/' '$TMPBASE/list.txt'"
 
 echo "== T2: retensi satu backup =="
 sleep 1
