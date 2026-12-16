@@ -75,7 +75,8 @@ validate_archive_paths() {
   local allowed="^(${p_tx}|${p_sd}|opt/fivem-manager-restore/(sqlite|mysql))(/|$)"
   while IFS= read -r entry; do
     [[ "$entry" == /* ]] && { warn "absolute path in archive: $entry"; return 1; }
-    [[ "$entry" == *..* ]] && { warn "path traversal in archive: $entry"; return 1; }
+    # ".." hanya berbahaya kalau jadi komponen path ("../" atau "/.."), bukan di nama file
+    [[ "/$entry/" == *"/../"* ]] && { warn "path traversal in archive: $entry"; return 1; }
     [[ "$entry" =~ $allowed ]] || { warn "unexpected archive entry: $entry"; return 1; }
   done < <(tar -tzf "$archive")
   return 0

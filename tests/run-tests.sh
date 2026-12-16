@@ -116,6 +116,26 @@ else
   ok "CF_TTL non-numerik ditolak"
 fi
 
+echo "== T9: nama file berisi '..' tetap boleh, '../' ditolak =="
+okarc="$TMPBASE/dotdot-name.tar.gz"
+python3 - "$okarc" "$SB" <<'PY'
+import sys, tarfile, io, os
+base=os.path.relpath(sys.argv[2]+'/opt/fivem/txData', '/')
+with tarfile.open(sys.argv[1],'w:gz') as t:
+    for name in (base+'/ped^head_whi..ytd',):
+        d=b'x'; ti=tarfile.TarInfo(name); ti.size=len(d); t.addfile(ti, io.BytesIO(d))
+PY
+if ( export FIVEM_MANAGER_CONF="$SB/conf"; . "$SRC/lib.sh"; load_conf; validate_archive_paths "$okarc" ) >/tmp/t9.log 2>&1; then
+  ok "nama file '..' diterima"
+else
+  bad "nama file '..' harusnya diterima"
+fi
+if ( export FIVEM_MANAGER_CONF="$SB/conf"; . "$SRC/lib.sh"; load_conf; validate_archive_paths "$evil" ) >/tmp/t9b.log 2>&1; then
+  bad "traversal '../' harusnya ditolak"
+else
+  ok "traversal '../' ditolak"
+fi
+
 echo
 echo "PASS=$PASS FAIL=$FAIL"
 [[ $FAIL -eq 0 ]]
