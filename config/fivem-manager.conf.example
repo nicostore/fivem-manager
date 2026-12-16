@@ -1,0 +1,28 @@
+# /etc/fivem-manager.conf — mode 600, owner root.
+# Nilai numerik/path divalidasi oleh fivem-manager (validate_conf).
+
+FIVEM_ROOT="/opt/fivem"
+FXSERVER_DIR="/opt/fivem/server"
+TXDATA_DIR="/opt/fivem/txData"
+SERVER_DATA_DIR="/opt/fivem/server-data"
+BACKUP_DIR="/var/backups/fivem-manager"
+STATE_DIR="/var/lib/fivem-manager"
+
+GDRIVE_REMOTE="gdrive"
+GDRIVE_REMOTE_PATH="FiveM-Backups"
+# 1 = simpan salinan terbaru di lokal; Drive tetap hanya menyimpan SATU backup.
+KEEP_LOCAL="1"
+
+# Optional MariaDB/MySQL (biarkan kosong bila tidak dipakai)
+DB_HOST="127.0.0.1"
+DB_PORT="3306"
+DB_USER=""
+DB_PASSWORD=""
+DB_NAME=""
+
+# Cloudflare DNS (A record, DNS-only / proxied:false)
+CF_API_TOKEN=""
+CF_ZONE_ID=""
+CF_RECORD_ID=""
+CF_RECORD_NAME="play.example.com"
+CF_TTL="120"
