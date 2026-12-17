@@ -63,6 +63,12 @@ if [[ -n "${DB_NAME:-}" ]]; then
   rm -f "$MYCNF"
 fi
 
+# --- extra: akun panel (File Browser) + sandi dashboard ---
+mkdir -p "$WORK/extra"
+FB_DB="${FB_DB:-/var/lib/fivem-manager/filebrowser/filebrowser.db}"
+[[ -f "$FB_DB" ]] && cp -f "$FB_DB" "$WORK/extra/filebrowser.db.bak"
+[[ -f /etc/fivem-dash/pass ]] && cp -f /etc/fivem-dash/pass "$WORK/extra/dash_pass"
+
 # --- arsip ---
 ARCHIVE="fivem-${STAMP}.tar.gz"
 set +e
@@ -76,7 +82,8 @@ tar --warning=no-file-changed -czf "$WORK/$ARCHIVE" \
   -C "$WORK" \
   --transform='s,^sqlite,opt/fivem-manager-restore/sqlite,' \
   --transform='s,^mysql,opt/fivem-manager-restore/mysql,' \
-  sqlite mysql 2>"$WORK/tar.err"
+  --transform='s,^extra,opt/fivem-manager-restore,' \
+  sqlite mysql extra 2>"$WORK/tar.err"
 rc=$?
 set -e
 if (( rc > 1 )); then

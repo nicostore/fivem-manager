@@ -27,6 +27,7 @@ mkdir -p "$SB/opt/fivem/txData" "$SB/opt/fivem/server-data/resources/foo" "$SB/b
 printf 'txdata' >"$SB/opt/fivem/txData/playersDB.json"
 printf 'ensure foo\n' >"$SB/opt/fivem/server-data/server.cfg"
 printf 'fx_version "cerulean"\n' >"$SB/opt/fivem/server-data/resources/foo/fxmanifest.lua"
+printf 'FBDB' >"$SB/fb.db"
 sqlite3 "$SB/opt/fivem/txData/db.sqlite" 'CREATE TABLE t(a); INSERT INTO t VALUES(1);'
 
 cat >"$SB/conf" <<EOF
@@ -39,6 +40,7 @@ STATE_DIR="$SB/state"
 GDRIVE_REMOTE="gdrive"
 GDRIVE_REMOTE_PATH="FiveM-Backups"
 KEEP_LOCAL="1"
+FB_DB="$SB/fb.db"
 CF_TTL="120"
 EOF
 export FIVEM_MANAGER_CONF="$SB/conf"
@@ -54,6 +56,7 @@ tar -tzf "$REMOTE/fivem-latest.tar.gz" >"$TMPBASE/list.txt"
 check "arsip memuat server.cfg" "grep -q 'server-data/server.cfg' '$TMPBASE/list.txt'"
 check "arsip memuat sqlite online backup" "grep -qE 'fivem-manager-restore/sqlite/.*db.sqlite.backup' '$TMPBASE/list.txt'"
 check "tidak ada path absolut di arsip" "! grep -q '^/' '$TMPBASE/list.txt'"
+check "arsip memuat akun File Browser" "grep -q 'opt/fivem-manager-restore/filebrowser.db.bak' '$TMPBASE/list.txt'"
 
 echo "== T2: retensi satu backup =="
 sleep 1

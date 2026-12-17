@@ -83,7 +83,7 @@ restore_data() {  # $1 archive name (default fivem-latest.tar.gz), $2 assume_yes
   local rpath; rpath="$(conf_remote_path)"
   local tmp; tmp="$(mktemp -d)"
   # shellcheck disable=SC2064
-  trap "rm -rf '$tmp'" RETURN
+  trap "rm -rf '$tmp'" RETURN EXIT
 
   log "downloading $archive"
   rclone copyto "$rpath/$archive" "$tmp/$archive" || die "download failed"
@@ -159,6 +159,19 @@ PY
     log "kredensial DB di server.cfg disinkronkan dengan /etc/fivem-manager.conf"
   fi
 
+  # akun File Browser + sandi dashboard dari arsip (kalau ada)
+  if [[ -f "$tmp/root/opt/fivem-manager-restore/filebrowser.db.bak" ]]; then
+    install -d -o fivem -g fivem -m 750 /var/lib/fivem-manager/filebrowser
+    install -m 640 -o fivem -g fivem "$tmp/root/opt/fivem-manager-restore/filebrowser.db.bak" \
+      /var/lib/fivem-manager/filebrowser/filebrowser.db
+    log "File Browser DB dipulihkan"
+  fi
+  if [[ -f "$tmp/root/opt/fivem-manager-restore/dash_pass" ]]; then
+    install -d -m 700 /etc/fivem-dash
+    install -m 600 -o root -g root "$tmp/root/opt/fivem-manager-restore/dash_pass" /etc/fivem-dash/pass
+    systemctl restart fivem-dash.service 2>/dev/null || true
+  fi
+
   chown -R fivem:fivem "$TXDATA_DIR" "$SERVER_DATA_DIR" 2>/dev/null || true
 
   systemctl start filebrowser.service 2>/dev/null || true
@@ -170,6 +183,20 @@ PY
     sleep "${FM_WAIT_SLEEP:-2}"
   done
   if (( ok )); then log "restore selesai — txAdmin HTTP OK"; else warn "restore selesai tapi txAdmin belum menjawab di 60s"; fi
+  # state backup: hindari healthcheck FAIL setelah restore di box baru
+  if [[ ! -f "$STATE_DIR/last-backup" ]]; then
+    mkdir -p "$STATE_DIR"
+    date -u +%Y-%m-%dT%H:%M:%SZ >"$STATE_DIR/last-backup"
+    printf '%s\n' "$_got" >"$STATE_DIR/last-backup.sha256"
+  fi
+
+  # simpan hanya satu cadangan pre-restore (yang paling baru)
+  for d in "$TXDATA_DIR".pre-restore.* "$SERVER_DATA_DIR".pre-restore.*; do
+    [[ -e "$d" ]] || continue
+    [[ "$d" == *".pre-restore.$stamp" ]] && continue
+    rm -rf "$d"
+  done
+
   log "data lama disimpan di *.pre-restore.$stamp"
   return 0
 }

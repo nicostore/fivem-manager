@@ -72,7 +72,7 @@ sha256_of() { sha256sum "$1" | awk '{print $1}'; }
 validate_archive_paths() {
   local archive="$1" entry
   local p_tx="${TXDATA_DIR#/}" p_sd="${SERVER_DATA_DIR#/}"
-  local allowed="^(${p_tx}|${p_sd}|opt/fivem-manager-restore/(sqlite|mysql))(/|$)"
+  local allowed="^(${p_tx}|${p_sd})(/.*)?$|^opt/fivem-manager-restore(/.*)?$"
   while IFS= read -r entry; do
     [[ "$entry" == /* ]] && { warn "absolute path in archive: $entry"; return 1; }
     # ".." hanya berbahaya kalau jadi komponen path ("../" atau "/.."), bukan di nama file
