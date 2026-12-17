@@ -141,6 +141,24 @@ restore_data() {  # $1 archive name (default fivem-latest.tar.gz), $2 assume_yes
     fi
   fi
 
+  # kredensial DB di server.cfg masih milik box lama -> samakan dengan box ini
+  if [[ -n "${DB_NAME:-}" && -n "${DB_PASSWORD:-}" ]]; then
+    local cfg
+    while IFS= read -r cfg; do
+      DB_PASSWORD="$DB_PASSWORD" DB_USER="${DB_USER:-fivem}" python3 - "$cfg" <<'PY'
+import os, re, sys
+p = sys.argv[1]
+pw = os.environ["DB_PASSWORD"]; user = os.environ.get("DB_USER", "fivem")
+s = open(p).read()
+new = re.sub(r'(set mysql_connection_string "mysql://)' + re.escape(user) + r':[^@]*@',
+             lambda m: m.group(1) + user + ':' + pw + '@', s)
+if new != s:
+    open(p, 'w').write(new)
+PY
+    done < <(grep -rl 'mysql_connection_string' "$TXDATA_DIR" --include='*.cfg' 2>/dev/null || true)
+    log "kredensial DB di server.cfg disinkronkan dengan /etc/fivem-manager.conf"
+  fi
+
   chown -R fivem:fivem "$TXDATA_DIR" "$SERVER_DATA_DIR" 2>/dev/null || true
 
   systemctl start filebrowser.service 2>/dev/null || true
