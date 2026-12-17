@@ -35,22 +35,42 @@ bash "$DIR/scripts/install.sh" --with-mariadb >/root/fm-install.log 2>&1 || {
   tail -30 /root/fm-install.log; echo "ERROR: install.sh gagal"; exit 1; }
 grep -E "base install complete" /root/fm-install.log >/dev/null || { tail -20 /root/fm-install.log; exit 1; }
 
-# sandi dashboard ditentukan pemilik (opsional)
+# --- 2. rclone + kredensial (env atau Drive) --------------------------------
+if [[ -n "${FM_RCLONE_B64:-}" ]]; then
+  log "step 2/7: tulis rclone.conf dari env"
+  mkdir -p /root/.config/rclone
+  ( umask 077; printf '%s' "$FM_RCLONE_B64" | base64 -d >/root/.config/rclone/rclone.conf )
+  chmod 600 /root/.config/rclone/rclone.conf
+fi
+
+if ! rclone listremotes 2>/dev/null | grep -q '^gdrive:'; then
+  if [[ -t 0 ]]; then
+    log "step 2/7: belum ada remote gdrive — login Google sekarang (rclone config)"
+    rclone config || true
+  else
+    log "step 2/7: belum ada remote gdrive (bukan terminal interaktif) — lewati"
+  fi
+fi
+
+# konfigurasi lain (CF, tunnel, dash) diambil dari Drive kalau ada
+if rclone listremotes 2>/dev/null | grep -q '^gdrive:'; then
+  tmpc="$(mktemp -d)"
+  if timeout 60 rclone copyto gdrive:FiveM-Backups/.fm-config.tar.gz "$tmpc/c.tgz" 2>/dev/null; then
+    tar xzf "$tmpc/c.tgz" -C "$tmpc" 2>/dev/null || true
+    [[ -z "${FM_CF_TOKEN:-}" && -s "$tmpc/cf_token" ]] && FM_CF_TOKEN="$(cat "$tmpc/cf_token")"
+    [[ -z "${FM_TUNNEL_TOKEN:-}" && -s "$tmpc/tunnel_token" ]] && FM_TUNNEL_TOKEN="$(cat "$tmpc/tunnel_token")"
+    [[ -z "${FM_DASH_PASS:-}" && -s "$tmpc/dash_pass" ]] && FM_DASH_PASS="$(cat "$tmpc/dash_pass")"
+    log "konfigurasi dari Drive: cf=$([[ -n ${FM_CF_TOKEN:-} ]] && echo ada || echo tidak) tunnel=$([[ -n ${FM_TUNNEL_TOKEN:-} ]] && echo ada || echo tidak) dash=$([[ -n ${FM_DASH_PASS:-} ]] && echo ada || echo tidak)"
+  fi
+  rm -rf "$tmpc"
+fi
+
+# sandi dashboard
 if [[ -n "${FM_DASH_PASS:-}" ]]; then
   install -d -m 700 /etc/fivem-dash
   ( umask 077; printf '%s\n' "$FM_DASH_PASS" >/etc/fivem-dash/pass )
   chmod 600 /etc/fivem-dash/pass
-fi
-
-# --- 2. rclone (Google Drive) ----------------------------------------------
-if [[ -n "${FM_RCLONE_B64:-}" ]]; then
-  log "step 2/7: tulis rclone.conf"
-  mkdir -p /root/.config/rclone
-  ( umask 077; printf '%s' "$FM_RCLONE_B64" | base64 -d >/root/.config/rclone/rclone.conf )
-  chmod 600 /root/.config/rclone/rclone.conf
-  rclone listremotes | grep -q '^gdrive:' || { echo "ERROR: remote gdrive tidak ada di rclone.conf"; exit 1; }
-else
-  log "step 2/7: FM_RCLONE_B64 kosong -> lewati (isi rclone config manual)"
+  log "sandi dashboard diset"
 fi
 
 # --- 3. FXServer artifact ---------------------------------------------------
