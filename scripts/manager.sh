@@ -141,6 +141,18 @@ restore_data() {  # $1 archive name (default fivem-latest.tar.gz), $2 assume_yes
     fi
   fi
 
+  # pack besar yang tidak ikut backup (ped/mlo/car) tetap dipakai dari data lama
+  local pre="${TXDATA_DIR}.pre-restore.$stamp" rel
+  if [[ -d "$pre" ]]; then
+    while IFS= read -r -d '' p; do
+      rel="${p#$pre/}"
+      [[ -e "$TXDATA_DIR/$rel" ]] && continue
+      mkdir -p "$(dirname "$TXDATA_DIR/$rel")"
+      mv "$p" "$TXDATA_DIR/$rel" 2>/dev/null || true
+      log "pack dipertahankan: $rel"
+    done < <(find "$pre" -type d \( -name '\[cloth\]' -o -name '\[mlo\]' -o -name '\[car\]' -o -name 'ped_data' \) -prune -print0 2>/dev/null)
+  fi
+
   # kredensial DB di server.cfg masih milik box lama -> samakan dengan box ini
   if [[ -n "${DB_NAME:-}" && -n "${DB_PASSWORD:-}" ]]; then
     local cfg
