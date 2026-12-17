@@ -87,7 +87,7 @@ fi
 # --- integritas + checksum ---
 tar -tzf "$WORK/$ARCHIVE" >/dev/null || die "archive integrity check failed"
 validate_archive_paths "$WORK/$ARCHIVE" || die "archive contains unsafe paths"
-( cd "$WORK" && sha256sum "$ARCHIVE" >"${ARCHIVE}.sha256" )
+( cd "$WORK" && printf '%s  %s\n' "$(sha256sum "$ARCHIVE" | awk '{print $1}')" "fivem-latest.tar.gz" >"${ARCHIVE}.sha256" )
 
 LOCAL_SHA="$(sha256_of "$WORK/$ARCHIVE")"
 LOCAL_MD5="$(md5sum "$WORK/$ARCHIVE" | awk '{print $1}')"

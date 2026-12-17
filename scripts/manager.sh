@@ -88,7 +88,10 @@ restore_data() {  # $1 archive name (default fivem-latest.tar.gz), $2 assume_yes
   log "downloading $archive"
   rclone copyto "$rpath/$archive" "$tmp/$archive" || die "download failed"
   rclone copyto "$rpath/$archive.sha256" "$tmp/$archive.sha256" || die "download sha256 failed"
-  ( cd "$tmp" && sha256sum -c "$archive.sha256" ) || die "checksum mismatch — abort"
+  local _want _got
+  _want="$(awk 'NR==1{print $1}' "$tmp/$archive.sha256")"
+  _got="$(sha256_of "$tmp/$archive")"
+  [[ -n "$_want" && "$_want" == "$_got" ]] || die "checksum mismatch — abort"
   tar -tzf "$tmp/$archive" >/dev/null || die "archive corrupt"
   validate_archive_paths "$tmp/$archive" || die "archive contains unsafe paths — abort"
 
