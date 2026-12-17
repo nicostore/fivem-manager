@@ -37,6 +37,24 @@ Lihat `CHANGELOG.md` untuk daftar lengkap. Yang penting:
 - Restore: verifikasi checksum, tolak path traversal, import SQL otomatis, restart service.
 - UFW diatur otomatis (22/tcp, 30120 tcp+udp); panel tetap localhost.
 
+
+## Provision penuh (VPS baru, semua otomatis)
+
+Kalau punya backup di Drive + token Cloudflare, satu perintah mengerjakan semuanya
+(base, MariaDB, File Browser, dashboard, FXServer artifact, rclone, cloudflared, DNS A
+record, restore backup terakhir):
+
+```bash
+FM_RCLONE_B64="$(base64 -w0 ~/.config/rclone/rclone.conf)" \
+FM_TUNNEL_TOKEN="<token cloudflared>" \
+FM_CF_TOKEN="<cloudflare api token>" \
+FM_DASH_PASS="sandi-dashboard" \
+FM_DOMAIN="nikonabena.my.id" FM_GAME_SUB="play" \
+bash <(curl -fsSL https://raw.githubusercontent.com/nicostore/fivem-manager/main/scripts/provision.sh)
+```
+
+Env opsional: kalau kosong, langkahnya dilewati dan dilaporkan di output.
+
 ## 1. Instal
 
 ```bash
