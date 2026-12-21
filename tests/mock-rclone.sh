@@ -19,6 +19,9 @@ abspath() {
   esac
 }
 
+# buang semua flag (mis. --drive-use-trash=false) supaya posisi argumen subcommand rapi
+_args=(); for _a in "$@"; do [[ "$_a" == --* ]] || _args+=("$_a"); done
+set -- ${_args[@]+"${_args[@]}"}
 cmd="${1:-}"; shift || true
 
 case "$cmd" in

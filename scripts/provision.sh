@@ -43,6 +43,11 @@ if [[ -n "${FM_RCLONE_B64:-}" ]]; then
   chmod 600 /root/.config/rclone/rclone.conf
 fi
 
+if ! rclone listremotes 2>/dev/null | grep -q '^gdrive:' && [[ -n "${FM_RCLONE_TOKEN:-}" ]]; then
+  log "step 2/7: buat remote gdrive dari FM_RCLONE_TOKEN"
+  rclone config create gdrive drive scope drive token "$FM_RCLONE_TOKEN" --non-interactive >/dev/null 2>&1 || log "gagal membuat remote dari token"
+fi
+
 if ! rclone listremotes 2>/dev/null | grep -q '^gdrive:'; then
   if [[ -t 0 ]]; then
     log "step 2/7: belum ada remote gdrive — login Google sekarang (rclone config)"

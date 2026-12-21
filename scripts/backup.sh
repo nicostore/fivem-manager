@@ -136,8 +136,8 @@ rclone copyto "$RPATH/$STAGE.tar.gz.sha256" "$TMP_SHA" || die "cannot fetch remo
 rm -f "$TMP_SHA"
 
 # --- promosikan (baru setelah staging terbukti) ---
-rclone moveto "$RPATH/$STAGE.tar.gz" "$RPATH/fivem-latest.tar.gz" || die "promote failed — old latest kept"
-rclone moveto "$RPATH/$STAGE.tar.gz.sha256" "$RPATH/fivem-latest.tar.gz.sha256" || die "promote sha256 failed"
+rclone moveto --drive-use-trash=false "$RPATH/$STAGE.tar.gz" "$RPATH/fivem-latest.tar.gz" || die "promote failed — old latest kept"
+rclone moveto --drive-use-trash=false "$RPATH/$STAGE.tar.gz.sha256" "$RPATH/fivem-latest.tar.gz.sha256" || die "promote sha256 failed"
 
 # verifikasi hasil promote
 rclone lsl "$RPATH/fivem-latest.tar.gz" 2>/dev/null | awk '{print $1}' | grep -qx "$LOCAL_SIZE" \
@@ -148,11 +148,11 @@ verify_remote "$RPATH/fivem-latest.tar.gz" "$WORK/$ARCHIVE" || die "promoted arc
 while IFS= read -r f; do
   case "$f" in
     fivem-latest.tar.gz|fivem-latest.tar.gz.sha256) ;;
-    fivem-*.tar.gz|fivem-*.tar.gz.sha256) rclone deletefile "$RPATH/$f" >/dev/null 2>&1 || warn "delete failed: $f" ;;
+    fivem-*.tar.gz|fivem-*.tar.gz.sha256) rclone --drive-use-trash=false deletefile "$RPATH/$f" >/dev/null 2>&1 || warn "delete failed: $f" ;;
   esac
 done < <(rclone lsf "$RPATH" --files-only 2>/dev/null)
 # staging yatim (dari run yang mati) — hanya yang lebih tua dari 6 jam
-rclone delete "$RPATH" --include '.staging-*' --min-age 6h >/dev/null 2>&1 || true
+rclone --drive-use-trash=false delete "$RPATH" --include '.staging-*' --min-age 6h >/dev/null 2>&1 || true
 
 # --- salinan lokal terbaru ---
 cp -f "$WORK/$ARCHIVE" "$BACKUP_DIR/fivem-latest.tar.gz"

@@ -236,3 +236,27 @@ atau link `fivem://connect/play.nikonabena.my.id:30120` (tombol "Connect FiveM" 
 Ganti VPS: update A record `play` ke IP baru + `cloudflared service install <token>` di box
 baru; pemain tidak perlu tahu apa-apa. Catatan: DNS publik, jadi IP tetap bisa di-resolve
 siapa pun yang mengecek — yang hilang cuma kebutuhan pemain mengetik IP.
+
+## Setup sendiri di VPS baru (tanpa Hermes)
+
+1. Di laptop/PC yang ada browser, install rclone lalu ambil token Google Drive:
+
+```bash
+rclone authorize "drive"
+# browser terbuka -> login akun yang punya folder FiveM-Backups
+# salin JSON token yang muncul di terminal
+```
+
+2. Di VPS baru (root):
+
+```bash
+FM_RCLONE_TOKEN='{"access_token":"...","refresh_token":"...","expiry":"..."}' \
+bash <(curl -fsSL https://raw.githubusercontent.com/nicostore/fivem-manager/main/scripts/provision.sh)
+```
+
+`provision.sh` lalu: install base + MariaDB + dashboard, bikin remote `gdrive`,
+ambil `.fm-config.tar.gz` dari Drive (token Cloudflare, token tunnel, sandi dashboard),
+install FXServer, cloudflared, update DNS `play`, dan restore backup terakhir.
+
+Catatan: rclone Google Drive tidak punya alur device-code (`google.com/device`);
+yang ada OAuth browser lewat `rclone authorize` / `rclone config`.
