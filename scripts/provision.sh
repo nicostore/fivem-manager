@@ -45,7 +45,11 @@ fi
 
 if ! rclone listremotes 2>/dev/null | grep -q '^gdrive:' && [[ -n "${FM_RCLONE_TOKEN:-}" ]]; then
   log "step 2/7: buat remote gdrive dari FM_RCLONE_TOKEN"
-  rclone config create gdrive drive scope drive token "$FM_RCLONE_TOKEN" --non-interactive >/dev/null 2>&1 || log "gagal membuat remote dari token"
+  _rc=(config create gdrive drive scope drive token "$FM_RCLONE_TOKEN")
+  [[ -n "${FM_RCLONE_CLIENT_ID:-}" ]] && _rc+=(client_id "$FM_RCLONE_CLIENT_ID")
+  [[ -n "${FM_RCLONE_CLIENT_SECRET:-}" ]] && _rc+=(client_secret "$FM_RCLONE_CLIENT_SECRET")
+  rclone "${_rc[@]}" --non-interactive >/dev/null 2>&1 || log "gagal membuat remote dari token"
+  rclone lsd gdrive: >/dev/null 2>&1 || log "PERINGATAN: gdrive remote belum bisa dipakai (token/client_id tidak cocok?) — coba: rclone config reconnect gdrive:"
 fi
 
 if ! rclone listremotes 2>/dev/null | grep -q '^gdrive:'; then
