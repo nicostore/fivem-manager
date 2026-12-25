@@ -178,6 +178,11 @@ PY
       /var/lib/fivem-manager/filebrowser/filebrowser.db
     log "File Browser DB dipulihkan"
   fi
+  if [[ -f "$tmp/root/opt/fivem-manager-restore/filebrowser-admin.txt" ]]; then
+    install -m 600 -o root -g root "$tmp/root/opt/fivem-manager-restore/filebrowser-admin.txt" \
+      /etc/fivem-manager/filebrowser-admin.txt
+    log "kredensial File Browser diselaraskan dengan arsip"
+  fi
   if [[ -f "$tmp/root/opt/fivem-manager-restore/dash_pass" ]]; then
     install -d -m 700 /etc/fivem-dash
     install -m 600 -o root -g root "$tmp/root/opt/fivem-manager-restore/dash_pass" /etc/fivem-dash/pass

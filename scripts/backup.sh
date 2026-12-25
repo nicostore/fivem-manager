@@ -68,6 +68,7 @@ mkdir -p "$WORK/extra"
 FB_DB="${FB_DB:-/var/lib/fivem-manager/filebrowser/filebrowser.db}"
 [[ -f "$FB_DB" ]] && cp -f "$FB_DB" "$WORK/extra/filebrowser.db.bak"
 [[ -f /etc/fivem-dash/pass ]] && cp -f /etc/fivem-dash/pass "$WORK/extra/dash_pass"
+[[ -f /etc/fivem-manager/filebrowser-admin.txt ]] && cp -f /etc/fivem-manager/filebrowser-admin.txt "$WORK/extra/filebrowser-admin.txt"
 
 # --- arsip ---
 ARCHIVE="fivem-${STAMP}.tar.gz"
